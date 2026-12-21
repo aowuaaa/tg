@@ -1,6 +1,10 @@
 ﻿let handlers = {};
 
 export function init(id, invoke, options) {
+    if (handlers[id]) {
+        clearInterval(handlers[id].variableHandler);
+        delete handlers[id];
+    }
     //function getCellByClass(row, className) {
     //    // 直接用 querySelector 精确查找
     //    return row.querySelector(`td.${className}`);
@@ -28,7 +32,16 @@ export function init(id, invoke, options) {
         var { method } = options;
 
         if (!invoke) return;
-        var result = await invoke.invokeMethodAsync(method);
+        let result;
+        try {
+            result = await invoke.invokeMethodAsync(method);
+        } catch {
+            clearInterval(variableHandler);
+            if (handlers[id] && handlers[id].variableHandler === variableHandler) {
+                delete handlers[id];
+            }
+            return;
+        }
         if (result == null) return;
 
         var fields = result.fields ?? result.Fields;
