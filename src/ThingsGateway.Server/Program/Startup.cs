@@ -32,7 +32,10 @@ using ThingsGateway.Admin.Razor;
 using ThingsGateway.Common;
 using ThingsGateway.DB;
 using ThingsGateway.Foundation.Common;
+using ThingsGateway.Gateway.Razor;
 using ThingsGateway.VirtualFileServer;
+
+using YiZuTai;
 
 namespace ThingsGateway.Server;
 
@@ -343,6 +346,20 @@ public class Startup : AppStartup
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // 组态文件下载接口仅允许已登录用户访问
+            app.Use(async (context, next) =>
+            {
+                var path = context.Request.Path;
+                if (path.StartsWithSegments("/" + GatewayDashboardConsts.ResourcePrefix, StringComparison.OrdinalIgnoreCase)
+                    && path.Value?.EndsWith("/Download", StringComparison.OrdinalIgnoreCase) == true
+                    && context.User.Identity?.IsAuthenticated != true)
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return;
+                }
+                await next().ConfigureAwait(false);
+            });
+
             // 任务调度看板
             app.UseScheduleUI(options =>
             {
@@ -362,6 +379,13 @@ public class Startup : AppStartup
 
             app.MapControllers();
             app.MapHubs();
+
+            app.UseYiZuTai(new YiZuTaiOptions
+            {
+                Prefix = GatewayDashboardConsts.ResourcePrefix,
+                DataFolder = GatewayDashboardConsts.DataFolder,
+            });
+            GatewayDashboardSeed.EnsureDefaultScreen();
 
         }
         //if (!options.WebPageEnable)

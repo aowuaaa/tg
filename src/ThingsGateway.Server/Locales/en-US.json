@@ -70,6 +70,7 @@
     "网关状态": "GatewayStatus",
     "设备拓扑": "DeviceTopology",
     "指标报表": "MetricReport",
+    "看板大屏": "Dashboard",
     "物联网关": "Gateway",
     "系统管理": "Admin",
     "系统配置": "System",

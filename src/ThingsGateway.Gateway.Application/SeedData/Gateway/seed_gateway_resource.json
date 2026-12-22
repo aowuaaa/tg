@@ -257,6 +257,22 @@
       "SortCode": "5"
     },
     {
+      "Id": "61000012007",
+      "ParentId": "6100001",
+      "Module": "6",
+      "Title": "看板大屏",
+      "Icon": "fas fa-tv",
+      "Code": "System",
+      "Category": "1",
+      "Target": "0",
+      "NavLinkMatch": "1",
+      "Href": "/gateway/dashboard",
+      "CreateTime": "2026-12-22 14:00:00.000",
+      "CreateUserId": "0",
+      "IsDelete": "0",
+      "SortCode": "6"
+    },
+    {
       "Id": "6100003",
       "ParentId": "0",
       "Module": "6",
