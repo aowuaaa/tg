@@ -1,0 +1,30 @@
+@page "/gateway/dashboard/frame/{Id}"
+@attribute [Authorize]
+@layout ThingsGateway.Gateway.Razor.DashboardEmptyLayout
+@namespace ThingsGateway.Gateway.Razor
+
+<HeadContent>
+    <link rel="stylesheet" href="_content/YiZuTai/css/site.css" />
+    <script src="_content/Blazor.ContextMenu/blazorContextMenu.min.js"></script>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #050b18;
+        }
+    </style>
+</HeadContent>
+
+@if (_unauthorized)
+{
+    <div class="gw-frame-message">@(GatewayLocalizer!["DashboardLoginRequired"])</div>
+}
+else if (_missing)
+{
+    <div class="gw-frame-message">@(GatewayLocalizer!["DashboardScreenMissing"])</div>
+}
+else
+{
+    <YiZuTai.Components.View Id="@Id" />
+}

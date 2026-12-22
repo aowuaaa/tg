@@ -1,0 +1,67 @@
+@page "/gateway/dashboard"
+@attribute [Authorize]
+@attribute [RolePermission]
+@inherits ComponentDefault
+@namespace ThingsGateway.Gateway.Razor
+@using ThingsGateway.Admin.Application
+@using ThingsGateway.Admin.Razor
+
+<HeadContent>
+    <link rel="stylesheet" href="_content/ThingsGateway.Gateway.Razor/css/gateway-dashboard.css" />
+    <script src="_content/ThingsGateway.Gateway.Razor/js/gateway-dashboard.js"></script>
+</HeadContent>
+
+<div class="gw-dash">
+    <div class="gw-dash-head">
+        <div class="gw-dash-title">
+            <i class="fa-solid fa-tv"></i>
+            <span>@(GatewayLocalizer!["DashboardTitle"])</span>
+        </div>
+        <div class="gw-dash-actions">
+            @if (_screens.Count > 0)
+            {
+                <select class="form-select form-select-sm gw-dash-select" value="@_selectedId" @onchange="OnScreenChanged">
+                    @foreach (var screen in _screens)
+                    {
+                        <option value="@screen.Id">@screen.Name</option>
+                    }
+                </select>
+            }
+            @if (!string.IsNullOrEmpty(_selectedId))
+            {
+                <a class="btn btn-sm btn-info" href="@DesignPath" target="_blank">
+                    <i class="fa-solid fa-pen-ruler"></i>
+                    @(GatewayLocalizer!["DashboardDesign"])
+                </a>
+                <a class="btn btn-sm btn-success" href="@SharePath" target="_blank">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                    @(GatewayLocalizer!["DashboardOpenScreen"])
+                </a>
+                <button type="button" class="btn btn-sm btn-secondary" @onclick="CopyShareLinkAsync">
+                    <i class="fa-solid fa-link"></i>
+                    @(GatewayLocalizer!["DashboardCopyLink"])
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (_screens.Count == 0)
+    {
+        <div class="gw-dash-empty">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>@(GatewayLocalizer!["DashboardNoScreen"])</span>
+        </div>
+    }
+    else
+    {
+        <div class="gw-dash-link">
+            <span class="gw-dash-link-label">@(GatewayLocalizer!["DashboardShareLink"])</span>
+            <code>@ShareUrl</code>
+            @if (_copied)
+            {
+                <span class="gw-dash-copied">@(GatewayLocalizer!["DashboardLinkCopied"])</span>
+            }
+        </div>
+        <iframe class="gw-dash-frame" src="@FramePath" title="@_selectedId"></iframe>
+    }
+</div>

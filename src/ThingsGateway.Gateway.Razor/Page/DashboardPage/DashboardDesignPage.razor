@@ -1,0 +1,33 @@
+@page "/gateway/dashboard/design/{Id}"
+@attribute [Authorize]
+@attribute [RolePermission]
+@inherits ComponentDefault
+@namespace ThingsGateway.Gateway.Razor
+@using ThingsGateway.Admin.Application
+@using ThingsGateway.Admin.Razor
+
+<HeadContent>
+    <link rel="stylesheet" href="_content/ThingsGateway.Gateway.Razor/css/gateway-dashboard.css" />
+    <script src="_content/ThingsGateway.Gateway.Razor/js/gateway-dashboard.js"></script>
+</HeadContent>
+
+<div class="gw-design">
+    <div class="gw-design-head">
+        <a class="btn btn-sm btn-secondary" href="@($"/gateway/dashboard?id={Uri.EscapeDataString(Id)}")">
+            <i class="fa-solid fa-arrow-left"></i>
+            @(GatewayLocalizer!["DashboardBack"])
+        </a>
+        <div class="gw-design-title">
+            <i class="fa-solid fa-pen-ruler"></i>
+            <span>@(GatewayLocalizer!["DashboardDesign"])</span>
+            <small>@Id</small>
+        </div>
+        <div class="gw-design-actions">
+            <a class="btn btn-sm btn-success" href="@($"/gateway/dashboard/frame/{Uri.EscapeDataString(Id)}")" target="_blank">
+                <i class="fa-solid fa-eye"></i>
+                @(GatewayLocalizer!["DashboardPreview"])
+            </a>
+        </div>
+    </div>
+    <iframe class="gw-design-frame" src="@($"/gateway/dashboard/design-frame/{Uri.EscapeDataString(Id)}")" title="designer"></iframe>
+</div>
