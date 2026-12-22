@@ -8,7 +8,11 @@
 //  QQ群：605534569
 //------------------------------------------------------------------------------
 
+using BlazorDownloadFile;
+
 using Microsoft.Extensions.DependencyInjection;
+
+using Tewr.Blazor.FileReader;
 
 namespace ThingsGateway.Gateway.Razor;
 
@@ -18,5 +22,10 @@ public class Startup : AppStartup
     public void Configure(IServiceCollection services)
     {
         services.AddScoped<IGatewayExportService, GatewayExportService>();
+
+        services.AddBlazorDownloadFile();
+        services.AddFileReaderService();
+        services.AddBlazorContextMenu();
+        GatewayDashboardProvider.Register();
     }
 }

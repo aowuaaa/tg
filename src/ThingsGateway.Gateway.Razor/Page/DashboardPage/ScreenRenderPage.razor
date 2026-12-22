@@ -1,0 +1,26 @@
+@page "/screen/render/{Key}"
+@attribute [AllowAnonymous]
+@layout ThingsGateway.Gateway.Razor.DashboardEmptyLayout
+@namespace ThingsGateway.Gateway.Razor
+
+<HeadContent>
+    <link rel="stylesheet" href="_content/YiZuTai/css/site.css" />
+    <script src="_content/Blazor.ContextMenu/blazorContextMenu.min.js"></script>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #050b18;
+        }
+    </style>
+</HeadContent>
+
+@if (!string.IsNullOrEmpty(_ztFileId))
+{
+    <YiZuTai.Components.View Id="@_ztFileId" />
+}
+else
+{
+    <div class="screen-render-missing">@(GatewayLocalizer!["DashboardScreenMissing"])</div>
+}

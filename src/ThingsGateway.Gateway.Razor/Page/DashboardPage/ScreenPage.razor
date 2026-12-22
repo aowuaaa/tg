@@ -1,0 +1,34 @@
+@page "/screen/{Key}"
+@attribute [AllowAnonymous]
+@layout ThingsGateway.Gateway.Razor.DashboardEmptyLayout
+@namespace ThingsGateway.Gateway.Razor
+
+<HeadContent>
+    <link rel="stylesheet" href="_content/ThingsGateway.Gateway.Razor/css/gateway-dashboard.css" />
+    <script src="_content/ThingsGateway.Gateway.Razor/js/gateway-dashboard.js"></script>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #050b18;
+        }
+    </style>
+</HeadContent>
+
+@if (_valid)
+{
+    <iframe class="screen-frame" style="position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#050b18;" src="@($"/screen/render/{Uri.EscapeDataString(Key)}")" title="screen"></iframe>
+    <button type="button" class="screen-fullscreen-btn" style="position:fixed;right:14px;bottom:14px;z-index:9999;width:34px;height:34px;" @onclick="ToggleFullscreenAsync" title="@(GatewayLocalizer!["DashboardFullscreen"])">
+        <i class="fa-solid fa-expand"></i>
+    </button>
+}
+else
+{
+    <div class="screen-missing">
+        <i class="fa-solid fa-display"></i>
+        <span>@(GatewayLocalizer!["DashboardScreenMissing"])</span>
+    </div>
+}
