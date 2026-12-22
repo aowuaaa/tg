@@ -1,6 +1,10 @@
 ﻿let handlers = {};
 
 export function init(id, invoke, options) {
+    if (handlers[id]) {
+        clearInterval(handlers[id].variableHandler);
+        delete handlers[id];
+    }
     //function getCellByClass(row, className) {
     //    // 直接用 querySelector 精确查找
     //    return row.querySelector(`td.${className}`);
@@ -26,7 +30,16 @@ export function init(id, invoke, options) {
         var { method } = options;
 
         if (!invoke) return;
-        var valss = await invoke.invokeMethodAsync(method, ids);
+        let valss;
+        try {
+            valss = await invoke.invokeMethodAsync(method, ids);
+        } catch {
+            clearInterval(variableHandler);
+            if (handlers[id] && handlers[id].variableHandler === variableHandler) {
+                delete handlers[id];
+            }
+            return;
+        }
         if (!valss || valss.length === 0) return;
         // 遍历 valss，下标 i 对应 span[i]
         for (let i = 0; i < valss.length && i < spans.length; i++) {
@@ -50,7 +63,7 @@ export function init(id, invoke, options) {
 export function dispose(id) {
     const handler = handlers[id];
     if (handler) {
-        clearInterval(handler.timer);
+        clearInterval(handler.variableHandler);
         handler.invoke = null;
         delete handlers[id];
     }
