@@ -155,7 +155,25 @@
 
 .gw-design-actions {
     display: flex;
+    align-items: center;
     gap: 8px;
+}
+
+.gw-upload-input {
+    display: none;
+}
+
+.gw-upload-status {
+    max-width: 360px;
+    color: #3ddc97;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gw-upload-status.error {
+    color: #ff6b6b;
 }
 
 .gw-design-frame {
