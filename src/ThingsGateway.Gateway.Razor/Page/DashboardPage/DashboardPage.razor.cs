@@ -57,9 +57,11 @@ public partial class DashboardPage
         }
     }
 
-    private void OnScreenChanged(ChangeEventArgs e)
+    private void SelectScreen(string? id)
     {
-        _selectedId = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(id))
+            return;
+        _selectedId = id;
         _copied = false;
     }
 

@@ -1,0 +1,105 @@
+@page "/screen/machine/{Key}/{DeviceName}"
+@attribute [AllowAnonymous]
+@layout ThingsGateway.Gateway.Razor.DashboardEmptyLayout
+@namespace ThingsGateway.Gateway.Razor
+@using ThingsGateway.Gateway.Razor.InjectionMolding
+
+<HeadContent>
+    <link rel="stylesheet" href="_content/ThingsGateway.Gateway.Razor/css/injection-molding.css" />
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #050b18;
+        }
+    </style>
+</HeadContent>
+
+@if (!_valid)
+{
+    <div class="im-message">机台链接无效或已失效</div>
+}
+else if (_deviceMissing)
+{
+    <div class="im-message">未找到设备：@DeviceName</div>
+}
+else
+{
+    <div class="im-page">
+        <div class="im-header">
+            <div>
+                <div class="im-title">@_title</div>
+                <div class="im-subtitle">
+                    @DeviceName
+                    @if (!string.IsNullOrWhiteSpace(_config?.Workshop))
+                    {
+                        <span> · @_config!.Workshop</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(_config?.Line))
+                    {
+                        <span> · @_config!.Line</span>
+                    }
+                </div>
+            </div>
+            <div class="im-status @(_online ? "im-status-online" : "im-status-offline")">
+                <span class="im-dot"></span>
+                @_statusText
+            </div>
+        </div>
+
+        <div class="im-summary">
+            <div class="im-summary-item">
+                <span>设备状态</span>
+                <strong>@_statusText</strong>
+            </div>
+            <div class="im-summary-item">
+                <span>机台编号</span>
+                <strong>@(_config?.Id ?? "--")</strong>
+            </div>
+            <div class="im-summary-item">
+                <span>运行变量</span>
+                <strong>@_rows.Count</strong>
+            </div>
+            <div class="im-summary-item">
+                <span>刷新时间</span>
+                <strong>@_lastRefresh.ToString("HH:mm:ss")</strong>
+            </div>
+        </div>
+
+        @if (_rows.Count == 0)
+        {
+            <div class="im-empty">该设备暂无运行变量，请检查设备采集配置。</div>
+        }
+        else
+        {
+            <div class="im-grid">
+                @foreach (var row in _rows)
+                {
+                    <div class="im-card @(row.IsOnline ? "" : "im-card-offline")">
+                        <div class="im-card-head">
+                            <span class="im-var-name">@row.Label</span>
+                            @if (!string.IsNullOrEmpty(row.Name) && row.Name != row.Label)
+                            {
+                                <span class="im-var-sub">@row.Name</span>
+                            }
+                        </div>
+                        <div class="im-var-value">
+                            @row.Value
+                            @if (!string.IsNullOrWhiteSpace(row.Unit))
+                            {
+                                <span class="im-var-unit">@row.Unit</span>
+                            }
+                        </div>
+                        <div class="im-card-foot">
+                            <span class="im-var-online @(row.IsOnline ? "im-var-online-true" : "im-var-online-false")">@(row.IsOnline ? "在线" : "离线")</span>
+                            @if (!string.IsNullOrEmpty(row.Error))
+                            {
+                                <span class="im-var-error">@row.Error</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

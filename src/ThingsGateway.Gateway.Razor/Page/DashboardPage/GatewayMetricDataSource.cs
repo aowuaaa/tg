@@ -45,23 +45,6 @@ public class GatewayMetricDataSource : AbstractAutoRefreshOnTimerDataSource
         Value = "0";
     }
 
-    public override void Start()
-    {
-        if (!IsRuning)
-        {
-            try
-            {
-                var value = GetCurrentValue();
-                if (!string.Equals(Value, value, StringComparison.Ordinal))
-                    Value = value;
-            }
-            catch
-            {
-            }
-        }
-        base.Start();
-    }
-
     public override bool RefreshValue()
     {
         var value = GetCurrentValue();

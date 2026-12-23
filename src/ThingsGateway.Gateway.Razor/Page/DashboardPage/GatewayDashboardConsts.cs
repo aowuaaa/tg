@@ -16,5 +16,7 @@ public static class GatewayDashboardConsts
     public static readonly string DataFolder = Path.Combine("Data", "YiZuTai");
     public const string DefaultScreenId = "gateway-overview";
     public const string DefaultScreenName = "物联网关监控大屏";
+    public const string InjectionLayoutScreenId = "injection-layout";
+    public const string InjectionLayoutScreenName = "注塑机排列图";
     public const string ShareFileName = "dashboard-shares.json";
 }
