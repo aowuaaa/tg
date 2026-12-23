@@ -1,0 +1,36 @@
+@namespace ThingsGateway.Gateway.Razor.InjectionMolding
+@inherits YiZuTai.Components.AbstractControlView<Model>
+@implements IDisposable
+@using YiZuTai.Components
+@using YiZuTai.Components.Control
+
+<BaseControl_WithBackgroundView T_BaseControl_WithBackground="Model" Model="@ControlModel" ZTContext="@ZTContext">
+    @if (ZTContext.DesignMode)
+    {
+        <g>
+            <text x="@(ControlModel.Width / 2)" y="@(ControlModel.Height * 0.42)" fill="#8EB4D9" font-size="@TitleFontSize" text-anchor="middle">注塑机</text>
+            <text x="@(ControlModel.Width / 2)" y="@(ControlModel.Height * 0.68)" fill="#6F9FC8" font-size="@SubFontSize" text-anchor="middle">@(string.IsNullOrWhiteSpace(ControlModel.DeviceName) ? "请在属性中设置设备名称" : ControlModel.DeviceName)</text>
+        </g>
+    }
+    else
+    {
+        <g>
+            <circle cx="16" cy="17" r="6" fill="@_statusColor" />
+            <text x="28" y="21" fill="@_statusColor" font-size="@SmallFontSize" text-anchor="start">@_statusText</text>
+            <text x="@(ControlModel.Width / 2)" y="@(ControlModel.Height * 0.42)" fill="#E8F5FF" font-size="@TitleFontSize" font-weight="bold" text-anchor="middle">@_title</text>
+            <text x="@(ControlModel.Width / 2)" y="@(ControlModel.Height * 0.63)" fill="#6F9FC8" font-size="@SubFontSize" text-anchor="middle">@_subtitle</text>
+            @if (!string.IsNullOrEmpty(_metricText))
+            {
+                <g>
+                    <text x="@(ControlModel.Width / 2)" y="@(ControlModel.Height * 0.78)" fill="#8EB4D9" font-size="@SmallFontSize" text-anchor="middle">@_metricLabel</text>
+                    <text x="@(ControlModel.Width / 2)" y="@(ControlModel.Height * 0.95)" fill="#6FE3FF" font-size="@MetricFontSize" font-weight="bold" text-anchor="middle">@_metricText</text>
+                </g>
+            }
+        </g>
+        @if (!string.IsNullOrWhiteSpace(ControlModel.DeviceName))
+        {
+            <rect x="0" y="0" width="@ControlModel.Width" height="@ControlModel.Height" fill="#FFFFFF" fill-opacity="0" style="pointer-events:all;cursor:pointer;"
+                  @onclick="OnMachineClickAsync" @onclick:stopPropagation="true" />
+        }
+    }
+</BaseControl_WithBackgroundView>

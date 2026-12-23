@@ -8,6 +8,8 @@
 //  QQ群：605534569
 //------------------------------------------------------------------------------
 
+using ThingsGateway.Gateway.Razor.InjectionMolding;
+
 using YiZuTai.Core;
 
 namespace ThingsGateway.Gateway.Razor;
@@ -25,6 +27,7 @@ public static class GatewayDashboardProvider
                 return;
 
             YiZuTai.Sample.Provider.Register();
+            ControlManager.Instance.RegisterControl<Model>();
             SourceManager.Instance.RegisterSource<GatewayMetricDataSource>();
             _registered = true;
         }
