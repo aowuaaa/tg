@@ -23,6 +23,25 @@
             <small>@Id</small>
         </div>
         <div class="gw-design-actions">
+            @if (!_uploading)
+            {
+                <label class="btn btn-sm btn-warning" title="上传本地图片到当前组态资源目录，上传后可在“选择图片”中选择">
+                    <i class="fa-solid fa-upload"></i>
+                    上传图片
+                    <InputFile class="gw-upload-input" accept=".jpg,.jpeg,.png,.svg,.gif,.tif,.bmp" OnChange="OnUploadImageAsync" />
+                </label>
+            }
+            else
+            {
+                <button type="button" class="btn btn-sm btn-warning" disabled>
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    上传中...
+                </button>
+            }
+            @if (!string.IsNullOrEmpty(_uploadMessage))
+            {
+                <span class="gw-upload-status @(_uploadError ? "error" : "")">@_uploadMessage</span>
+            }
             <a class="btn btn-sm btn-success" href="@($"/gateway/dashboard/frame/{Uri.EscapeDataString(Id)}")" target="_blank">
                 <i class="fa-solid fa-eye"></i>
                 @(GatewayLocalizer!["DashboardPreview"])

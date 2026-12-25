@@ -14,8 +14,13 @@ using YiZuTai.Core;
 using YiZuTai.Enums;
 using YiZuTai.Model;
 
+using ThingsGateway.Gateway.Razor.InjectionMolding;
+
 using YztDateTime = YiZuTai.Sample.DataSources.DateTime;
+using YztHyperLink = YiZuTai.Sample.HyperLinkSources.Link;
+using YztHyperLinkTarget = YiZuTai.Sample.Enums.HyperLinkTarget;
 using YztInput = YiZuTai.Sample.DataSources.Input;
+using YztInjectionMachine = ThingsGateway.Gateway.Razor.InjectionMolding.Model;
 using YztRectangle = YiZuTai.Sample.Controls.Rectangle.Model;
 using YztRing = YiZuTai.Sample.Controls.Progress.Ring.Model;
 using YztTextBlock = YiZuTai.Sample.Controls.TextBlock.Model;
@@ -26,29 +31,63 @@ public static class GatewayDashboardSeed
 {
     public static void EnsureDefaultScreen()
     {
-        var ztFile = ZTFileManager.Instance.Get(GatewayDashboardConsts.DefaultScreenId);
-        if (ztFile == null && ZTFileManager.Instance.IsEmpty())
-        {
-            ztFile = new ZTFile
-            {
-                Id = GatewayDashboardConsts.DefaultScreenId,
-                Name = GatewayDashboardConsts.DefaultScreenName,
-                Description = "物联网关监控大屏默认模板",
-            };
-            ZTFileManager.Instance.Add(ztFile);
-        }
+        InjectionMachineRegistry.EnsureDefaultConfig();
 
-        if (ztFile == null)
-            return;
+        var ztFile = GetOrCreateScreen(GatewayDashboardConsts.DefaultScreenId, GatewayDashboardConsts.DefaultScreenName, "物联网关监控大屏默认模板");
+        var layoutFile = GetOrCreateScreen(GatewayDashboardConsts.InjectionLayoutScreenId, GatewayDashboardConsts.InjectionLayoutScreenName, "注塑机排列图，可点击机台查看运行变量");
+
+        var defaultKey = GatewayDashboardShareStore.GetOrCreateKey(ztFile.Id);
+        var layoutKey = GatewayDashboardShareStore.GetOrCreateKey(layoutFile.Id);
 
         var contentFile = Path.Combine(ztFile.Folder, ZTFile.CONTENT_FILE);
         if (!File.Exists(contentFile))
-            ztFile.SaveProject(CreateDefaultProject());
+            ztFile.SaveProject(CreateDefaultProject(layoutKey));
+        else
+            EnsureDefaultProjectNavigation(ztFile, layoutKey);
 
-        GatewayDashboardShareStore.GetOrCreateKey(ztFile.Id);
+        var layoutContentFile = Path.Combine(layoutFile.Folder, ZTFile.CONTENT_FILE);
+        if (!File.Exists(layoutContentFile))
+            layoutFile.SaveProject(CreateInjectionLayoutProject(defaultKey));
     }
 
-    private static Project CreateDefaultProject()
+    private static void EnsureDefaultProjectNavigation(ZTFile ztFile, string layoutKey)
+    {
+        try
+        {
+            var contentFile = Path.Combine(ztFile.Folder, ZTFile.CONTENT_FILE);
+            var content = File.ReadAllText(contentFile);
+            if (content.Contains("InjectionLayoutButton", StringComparison.Ordinal) || content.Contains(layoutKey, StringComparison.Ordinal))
+                return;
+
+            var project = ztFile.OpenProject();
+            if (project == null)
+                return;
+            project.Controls.Add(CreateNavButton("InjectionLayoutButton", 96, 922, 420, 56, "进入注塑机排列图 →", $"/screen/render/{layoutKey}", 20, "#06131F", "#38BDF8", "#7DD3FC"));
+            project.Controls.Add(CreateText("InjectionLayoutTip", 540, 930, 360, 40, "点击查看全厂注塑机布局与机台运行变量", 16, "#5F8FB8", TextAnchor.start));
+            ztFile.SaveProject(project);
+        }
+        catch
+        {
+        }
+    }
+
+    private static ZTFile GetOrCreateScreen(string id, string name, string description)
+    {
+        var file = ZTFileManager.Instance.Get(id);
+        if (file != null)
+            return file;
+
+        file = new ZTFile
+        {
+            Id = id,
+            Name = name,
+            Description = description,
+        };
+        ZTFileManager.Instance.Add(file);
+        return file;
+    }
+
+    private static Project CreateDefaultProject(string layoutKey)
     {
         var project = new Project
         {
@@ -99,9 +138,79 @@ public static class GatewayDashboardSeed
         project.Controls.Add(CreateText("VariableRateLabel", 1490, 792, 330, 42, "变量在线率", 22, "#9CC4E8", TextAnchor.middle, TextFontWeight.bold));
         project.Controls.Add(CreateText("RightTip", 1010, 900, 810, 36, "在线率按当前运行态设备 / 变量数量实时计算", 18, "#5F8FB8", TextAnchor.middle));
 
+        project.Controls.Add(CreateNavButton("InjectionLayoutButton", 96, 922, 420, 56, "进入注塑机排列图 →", $"/screen/render/{layoutKey}", 20, "#06131F", "#38BDF8", "#7DD3FC"));
+        project.Controls.Add(CreateText("InjectionLayoutTip", 540, 930, 360, 40, "点击查看全厂注塑机布局与机台运行变量", 16, "#5F8FB8", TextAnchor.start));
+
         project.Controls.Add(CreateText("FooterText", 60, 1024, 1800, 30, "ThingsGateway × YiZuTai · 大屏运行时由组态文件驱动，可在后台设计器中动态调整", 15, "#4E6C8A", TextAnchor.middle));
 
         return project;
+    }
+
+    private static Project CreateInjectionLayoutProject(string defaultKey)
+    {
+        var project = new Project
+        {
+            Width = 1920,
+            Height = 1080,
+            BodyColor = "#050B18",
+            Background = "#050B18",
+            BackgroundOpacity = 1,
+            Stretch = Stretch.UniformToFill,
+            StyleShotcut = "样式-深色",
+        };
+
+        project.Controls.Add(CreateRectangle("HeaderLine", 60, 116, 1800, 2, "#1E5B8C", 0.9, "#1E5B8C", 0, 0, 0.9));
+        project.Controls.Add(CreateText("TitleText", 60, 26, 1200, 74, "全厂注塑机排列图", 42, "#E8F5FF", TextAnchor.start, TextFontWeight.bold));
+        project.Controls.Add(CreateText("SubtitleText", 62, 100, 1200, 28, "点击机台查看运行变量 · 在设计器中拖拽调整位置与排布", 16, "#6F9FC8", TextAnchor.start));
+        project.Controls.Add(CreateNavButton("BackHomeButton", 1560, 36, 300, 52, "← 返回总览", $"/screen/render/{defaultKey}", 18, "#E8F5FF", "#1F5B8E", "#4FC3F7"));
+
+        project.Controls.Add(CreateRectangle("WorkshopArea", 80, 220, 1760, 760, "#081523", 0.55, "#1B4F72", 1.5, 16));
+        project.Controls.Add(CreateText("WorkshopTip", 110, 238, 1600, 34, "车间机台布局（示例占位，请在属性中填写设备名称，或从工具箱继续拖入“注塑机”控件）", 16, "#5F8FB8", TextAnchor.start));
+
+        var positions = new[]
+        {
+            (150d, 300d), (710d, 300d), (1270d, 300d),
+            (150d, 540d), (710d, 540d), (1270d, 540d)
+        };
+        for (var i = 0; i < positions.Length; i++)
+        {
+            project.Controls.Add(CreateInjectionMachine($"InjectionMachine{i + 1}", positions[i].Item1, positions[i].Item2));
+        }
+
+        project.Controls.Add(CreateText("FooterText", 60, 1024, 1800, 30, "ThingsGateway × YiZuTai · 注塑机排列图可在后台设计器中可视化调整，保存后刷新大屏即可生效", 15, "#4E6C8A", TextAnchor.middle));
+
+        return project;
+    }
+
+    private static YztTextBlock CreateNavButton(string name, double left, double top, double width, double height, string content, string url, double fontSize, string foreground, string background, string border)
+    {
+        var button = CreateText(name, left, top, width, height, content, fontSize, foreground, TextAnchor.middle, TextFontWeight.bold);
+        button.Background = background;
+        button.BackgroundOpacity = 1;
+        button.Border = border;
+        button.BorderOpacity = 1;
+        button.BorderThickness = 2;
+        button.CornerRadius = 10;
+        button.HyperLinkSource = new YztHyperLink
+        {
+            Url = url,
+            Target = YztHyperLinkTarget._self,
+            WindowTitle = content,
+            MaxMin = true,
+        };
+        return button;
+    }
+
+    private static YztInjectionMachine CreateInjectionMachine(string name, double left, double top)
+    {
+        return new YztInjectionMachine
+        {
+            Name = name,
+            Left = left,
+            Top = top,
+            Width = 400,
+            Height = 170,
+        };
     }
 
     private static void CreateSummaryCard(Project project, int index, double left, double top, string label, GatewayMetricType metric, string accentColor)
